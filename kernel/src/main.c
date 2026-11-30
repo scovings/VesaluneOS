@@ -8,6 +8,8 @@
 #include "arch/x86_64/serial.h"
 #include "core/log.h"
 #include "core/panic.h"
+#include "memory/pmm.h"
+#include "memory/hhdm.h"
 
 /* Limine boot protocol. */
 
@@ -21,6 +23,21 @@ framebuffer_request = {
     .id = LIMINE_FRAMEBUFFER_REQUEST_ID,
     .revision = 0
 };
+
+__attribute__((used, section(".limine_requests")))
+static volatile struct limine_memmap_request
+memmap_request = {
+    .id = LIMINE_MEMMAP_REQUEST_ID,
+    .revision = 0
+};
+ 
+__attribute__((used, section(".limine_requests")))
+static volatile struct limine_hhdm_request
+hhdm_request = {
+    .id = LIMINE_HHDM_REQUEST_ID,
+    .revision = 0
+};
+
 
 __attribute__((used, section(".limine_requests_start")))
 static volatile uint64_t limine_requests_start_marker[] =
@@ -98,7 +115,7 @@ static void vela_splash(void)
                   RGB(155, 169, 198));
 
     centered_text(gfx_height() - 42,
-                  "GENESIS - V0.0.3 DEV", 2,
+                  "GENESIS - V0.0.4 DEV", 2,
                   RGB(112, 127, 158));
 }
 
@@ -109,7 +126,7 @@ void kmain(void)
     bool serial_ok = serial_init();
 
     log_write(LOG_INFO, "Vela",
-              "VelaOS Genesis v0.0.3-dev");
+              "VelaOS Genesis v0.0.4-dev");
 
     log_write(LOG_INFO, "Serial",
               "COM1 initialized at 115200 baud");
@@ -173,9 +190,45 @@ void kmain(void)
     log_write(LOG_INFO, "CPU",
               "32 exception handlers installed");
 
+    log_write(LOG_INFO, "PMM",
+              "Initializing physical memory");
+
+    if (!pmm_init(memmap_request.response)) {
+        kernel_panic("Memory initialization failed");
+    }
+
+    pmm_print_stats();
+
+    log_write(LOG_INFO, "PMM",
+              "Running allocator self-test");
+
+    if (!pmm_self_test()) {
+        kernel_panic("Memory allocator test failed");
+    }
+
+    log_write(LOG_INFO, "PMM",
+              "Allocator self-test passed");
+
+    log_write(LOG_INFO, "HHDM",
+              "Initializing direct memory map");
+
+    if (!hhdm_init(hhdm_request.response)) {
+        kernel_panic("HHDM initialization failed");
+    }
+
+    log_write(LOG_INFO, "HHDM",
+              "Testing physical memory access");
+
+    if (!hhdm_self_test()) {
+        kernel_panic("Physical memory access test failed");
+    }
+
+    log_write(LOG_INFO, "HHDM",
+              "Physical memory read-write test passed");
+
+    pmm_print_stats();
+
     vela_splash();
-
-
 
     if (!serial_ok) {
         gfx_text(
