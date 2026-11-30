@@ -10,6 +10,7 @@
 #include "core/panic.h"
 #include "memory/pmm.h"
 #include "memory/hhdm.h"
+#include "memory/vmm.h"
 
 /* Limine boot protocol. */
 
@@ -115,7 +116,7 @@ static void vela_splash(void)
                   RGB(155, 169, 198));
 
     centered_text(gfx_height() - 42,
-                  "GENESIS - V0.0.4 DEV", 2,
+                  "GENESIS - V0.0.5 DEV", 2,
                   RGB(112, 127, 158));
 }
 
@@ -126,7 +127,7 @@ void kmain(void)
     bool serial_ok = serial_init();
 
     log_write(LOG_INFO, "Vela",
-              "VelaOS Genesis v0.0.4-dev");
+              "VelaOS Genesis v0.0.5-dev");
 
     log_write(LOG_INFO, "Serial",
               "COM1 initialized at 115200 baud");
@@ -227,6 +228,23 @@ void kmain(void)
               "Physical memory read-write test passed");
 
     pmm_print_stats();
+
+    log_write(LOG_INFO, "VMM",
+              "Initializing virtual memory");
+
+    if (!vmm_init()) {
+        kernel_panic("VMM initialization failed");
+    }
+
+    log_write(LOG_INFO, "VMM",
+              "Running address translation test");
+
+    if (!vmm_self_test()) {
+        kernel_panic("Address translation failed");
+    }
+
+    log_write(LOG_INFO, "VMM",
+              "Address translation test passed");
 
     vela_splash();
 
