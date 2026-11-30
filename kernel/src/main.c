@@ -98,16 +98,18 @@ static void vela_splash(void)
                   RGB(155, 169, 198));
 
     centered_text(gfx_height() - 42,
-                  "GENESIS - V0.0.2 DEV", 2,
+                  "GENESIS - V0.0.3 DEV", 2,
                   RGB(112, 127, 158));
 }
 
+#include "arch/x86_64/gdt.h"
+#include "arch/x86_64/idt.h"
 void kmain(void)
 {
     bool serial_ok = serial_init();
 
     log_write(LOG_INFO, "Vela",
-              "VelaOS Genesis v0.0.2-dev");
+              "VelaOS Genesis v0.0.3-dev");
 
     log_write(LOG_INFO, "Serial",
               "COM1 initialized at 115200 baud");
@@ -138,7 +140,42 @@ void kmain(void)
     log_write(LOG_INFO, "Graphics",
               "Vela GFX ready");
 
+    /* Keep hardware interrupts disabled until IDT setup. */
+    asm volatile("cli" ::: "memory");
+
+    log_write(LOG_INFO, "CPU",
+              "Initializing Global Descriptor Table");
+
+    gdt_init();
+
+    if (!gdt_verify()) {
+        kernel_panic("GDT verification failed");
+    }
+
+    log_write(LOG_INFO, "CPU",
+              "Global Descriptor Table loaded");
+
+    log_write(LOG_INFO, "CPU",
+              "Kernel segment registers verified");
+
+    log_write(LOG_INFO, "CPU",
+              "Initializing Interrupt Descriptor Table");
+
+    idt_init();
+
+    if (!idt_verify()) {
+        kernel_panic("IDT verification failed");
+    }
+
+    log_write(LOG_INFO, "CPU",
+              "Interrupt Descriptor Table loaded");
+
+    log_write(LOG_INFO, "CPU",
+              "32 exception handlers installed");
+
     vela_splash();
+
+
 
     if (!serial_ok) {
         gfx_text(
