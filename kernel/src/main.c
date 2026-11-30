@@ -5,6 +5,9 @@
 #include <limine.h>
 
 #include "graphics/gfx.h"
+#include "arch/x86_64/serial.h"
+#include "core/log.h"
+#include "core/panic.h"
 
 /* Limine boot protocol. */
 
@@ -26,14 +29,6 @@ static volatile uint64_t limine_requests_start_marker[] =
 __attribute__((used, section(".limine_requests_end")))
 static volatile uint64_t limine_requests_end_marker[] =
     LIMINE_REQUESTS_END_MARKER;
-
-static noreturn void halt(void)
-{
-    asm volatile("cli");
-
-    for (;;)
-        asm volatile("hlt" ::: "memory");
-}
 
 static void centered_text(int y, const char *text,
                           int scale, uint32_t color)
@@ -103,27 +98,61 @@ static void vela_splash(void)
                   RGB(155, 169, 198));
 
     centered_text(gfx_height() - 42,
-                  "GENESIS - V0.0.1 DEV", 2,
+                  "GENESIS - V0.0.2 DEV", 2,
                   RGB(112, 127, 158));
 }
 
 void kmain(void)
 {
+    bool serial_ok = serial_init();
+
+    log_write(LOG_INFO, "Vela",
+              "VelaOS Genesis v0.0.2-dev");
+
+    log_write(LOG_INFO, "Serial",
+              "COM1 initialized at 115200 baud");
+
     if (!LIMINE_BASE_REVISION_SUPPORTED(
-            limine_base_revision))
-        halt();
+            limine_base_revision)) {
+        kernel_panic("Unsupported Limine revision");
+    }
+
+    log_write(LOG_INFO, "Boot",
+              "Limine protocol validated");
 
     if (framebuffer_request.response == NULL ||
-        framebuffer_request.response->framebuffer_count < 1)
-        halt();
+        framebuffer_request.response->framebuffer_count < 1) {
+        kernel_panic("No framebuffer available");
+    }
 
     struct limine_framebuffer *fb =
         framebuffer_request.response->framebuffers[0];
 
-    if (!gfx_init(fb))
-        halt();
+    if (!gfx_init(fb)) {
+        kernel_panic("Graphics initialization failed");
+    }
+
+    log_write(LOG_INFO, "Graphics",
+              "Framebuffer initialized");
+
+    log_write(LOG_INFO, "Graphics",
+              "Vela GFX ready");
 
     vela_splash();
 
-    halt();
+    if (!serial_ok) {
+        gfx_text(
+            16, 16,
+            "SERIAL UNAVAILABLE",
+            2, RGB(255, 190, 120)
+        );
+    }
+
+    log_write(LOG_INFO, "Kernel",
+              "Boot sequence completed");
+
+    log_write(LOG_DEBUG, "Kernel",
+              "Entering halted state");
+
+    kernel_halt();
 }

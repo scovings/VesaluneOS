@@ -5,17 +5,11 @@
 .DELETE_ON_ERROR:
 
 # Default user QEMU flags. These are appended to the QEMU command calls.
-QEMUFLAGS := -m 2G
+QEMUFLAGS := -m 2G -serial stdio
 QEMU_MACHINE := -M q35
 QEMU_CPU :=
-# Uncomment this line and comment out/remove the xHCI/USB keyboard/mouse
-# block below if the kernel does not support xHCI/USB and wants legacy
-# PS/2 keyboard and mouse instead.
-#QEMU_DEVICES :=
-QEMU_DEVICES := \
-    -device qemu-xhci \
-    -device usb-kbd \
-    -device usb-mouse
+# Use legacy PS/2 input devices during early development.
+QEMU_DEVICES :=
 
 override QEMUFLAGS := \
     $(QEMU_MACHINE) \
@@ -25,7 +19,7 @@ override QEMUFLAGS := \
 override QEMU_UEFI_FW := \
     -drive if=pflash,unit=0,format=raw,file=edk2-ovmf-bins/ovmf-code-x86_64.fd,readonly=on
 
-override IMAGE_NAME := template
+override IMAGE_NAME := VelaOS
 
 # User controllable size of the HDD image, in MiB.
 HDD_SIZE := 64
@@ -58,7 +52,10 @@ all: $(IMAGE_NAME).iso
 all-hdd: $(IMAGE_NAME).hdd
 
 .PHONY: run
-run: $(IMAGE_NAME).iso
+run: run-uefi
+
+.PHONY: run-bios
+run-bios: $(IMAGE_NAME).iso
 	qemu-system-x86_64 \
 		-cdrom $(IMAGE_NAME).iso \
 		-boot d \
@@ -70,6 +67,24 @@ run-uefi: edk2-ovmf-bins $(IMAGE_NAME).iso
 		-cdrom $(IMAGE_NAME).iso \
 		$(QEMUFLAGS) \
 		$(QEMU_UEFI_FW)
+
+.PHONY: debug
+debug: edk2-ovmf-bins $(IMAGE_NAME).iso
+	qemu-system-x86_64 \
+		-cdrom $(IMAGE_NAME).iso \
+		$(QEMUFLAGS) \
+		$(QEMU_UEFI_FW) \
+		-no-reboot -no-shutdown \
+		-d int,guest_errors \
+		-D qemu-debug.log
+
+.PHONY: debug-gdb
+debug-gdb: edk2-ovmf-bins $(IMAGE_NAME).iso
+	qemu-system-x86_64 \
+		-cdrom $(IMAGE_NAME).iso \
+		$(QEMUFLAGS) \
+		$(QEMU_UEFI_FW) \
+		-gdb tcp:127.0.0.1:1234 -S
 
 .PHONY: run-hdd
 run-hdd: $(IMAGE_NAME).hdd
