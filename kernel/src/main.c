@@ -4,92 +4,126 @@
 #include <stdnoreturn.h>
 #include <limine.h>
 
-// Set the base revision to 6, this is recommended as this is the latest base
-// revision described by the Limine boot protocol specification. See
-// specification for further info.
-__attribute__((used, section(".limine_requests")))
-static volatile uint64_t limine_base_revision[] = LIMINE_BASE_REVISION(6);
+#include "graphics/gfx.h"
 
-// The Limine requests can be placed anywhere, but it is important that the
-// compiler does not optimise them away, so, usually, they should be made
-// volatile or equivalent, _and_ they should be accessed at least once or
-// marked as used with the "used" attribute as done here.
+/* Limine boot protocol. */
+
 __attribute__((used, section(".limine_requests")))
-static volatile struct limine_framebuffer_request framebuffer_request = {
+static volatile uint64_t limine_base_revision[] =
+    LIMINE_BASE_REVISION(6);
+
+__attribute__((used, section(".limine_requests")))
+static volatile struct limine_framebuffer_request
+framebuffer_request = {
     .id = LIMINE_FRAMEBUFFER_REQUEST_ID,
     .revision = 0
 };
 
-// Finally, define the start and end markers for the Limine requests. These can
-// also be moved anywhere, to any .c file, as seen fit.
-
 __attribute__((used, section(".limine_requests_start")))
-static volatile uint64_t limine_requests_start_marker[] = LIMINE_REQUESTS_START_MARKER;
+static volatile uint64_t limine_requests_start_marker[] =
+    LIMINE_REQUESTS_START_MARKER;
 
 __attribute__((used, section(".limine_requests_end")))
-static volatile uint64_t limine_requests_end_marker[] = LIMINE_REQUESTS_END_MARKER;
+static volatile uint64_t limine_requests_end_marker[] =
+    LIMINE_REQUESTS_END_MARKER;
 
-// Halt and catch fire function.
-static noreturn void hcf(void) {
-    for (;;) {
-        asm volatile ("hlt" ::: "memory");
+static noreturn void halt(void)
+{
+    asm volatile("cli");
+
+    for (;;)
+        asm volatile("hlt" ::: "memory");
+}
+
+static void centered_text(int y, const char *text,
+                          int scale, uint32_t color)
+{
+    int x = ((int)gfx_width()
+             - gfx_text_width(text, scale)) / 2;
+
+    gfx_text(x, y, text, scale, color);
+}
+
+static void draw_logo(int cx, int cy)
+{
+    /* Vela's signature V-shaped emblem. */
+
+    for (int y = 0; y < 100; y++) {
+        int offset = (100 - y) * 48 / 100;
+        int thickness = 14;
+
+        uint32_t color = RGB(
+            146 - y / 15,
+            217 - y * 86 / 100,
+            255
+        );
+
+        gfx_rect(cx - offset - thickness / 2,
+                 cy + y, thickness, 1, color);
+
+        gfx_rect(cx + offset - thickness / 2,
+                 cy + y, thickness, 1, color);
+    }
+
+    /* Small star above the emblem. */
+
+    for (int y = -8; y <= 8; y++) {
+        int half = 8 - (y < 0 ? -y : y);
+
+        gfx_rect(cx - half, cy - 20 + y,
+                 half * 2 + 1, 1,
+                 RGB(243, 245, 255));
     }
 }
 
-// Scale an 8-bit colour channel value to the size the framebuffer gives the
-// channel and move it into place within a pixel.
-static uint32_t fb_channel(uint8_t value, uint8_t mask_size, uint8_t mask_shift) {
-    uint64_t max = ((uint64_t)1 << mask_size) - 1;
-    return (uint32_t)((value * max / 255) << mask_shift);
+static void vela_splash(void)
+{
+    int cx = gfx_width() / 2;
+    int cy = gfx_height() / 2;
+
+    gfx_gradient(
+        RGB(10, 15, 29),
+        RGB(30, 39, 66)
+    );
+
+    draw_logo(cx, cy - 150);
+
+    centered_text(cy - 12, "VELAOS", 5,
+                  RGB(243, 245, 255));
+
+    centered_text(cy + 48, "SIMPLY EVERYTHING", 2,
+                  RGB(155, 169, 198));
+
+    /* Completed graphics initialization indicator. */
+
+    gfx_rect(cx - 100, cy + 100,
+             200, 4, RGB(152, 149, 255));
+
+    centered_text(cy + 122, "KERNEL READY", 2,
+                  RGB(155, 169, 198));
+
+    centered_text(gfx_height() - 42,
+                  "GENESIS - V0.0.1 DEV", 2,
+                  RGB(112, 127, 158));
 }
 
-// Build a pixel from 8-bit red, green, and blue values following the channel
-// layout of the framebuffer.
-static uint32_t fb_pixel(struct limine_framebuffer *fb, uint8_t red, uint8_t green, uint8_t blue) {
-    return fb_channel(red, fb->red_mask_size, fb->red_mask_shift)
-         | fb_channel(green, fb->green_mask_size, fb->green_mask_shift)
-         | fb_channel(blue, fb->blue_mask_size, fb->blue_mask_shift);
-}
+void kmain(void)
+{
+    if (!LIMINE_BASE_REVISION_SUPPORTED(
+            limine_base_revision))
+        halt();
 
-// Print a nice pattern to a framebuffer as an example.
-static void fb_pattern(struct limine_framebuffer *fb) {
-    volatile uint32_t *fb_ptr = fb->address;
-    for (size_t y = 0; y < fb->height; y++) {
-        for (size_t x = 0; x < fb->width; x++) {
-            uint8_t blue = x * 255 / fb->width;
-            uint8_t green = y * 255 / fb->height;
-            fb_ptr[y * (fb->pitch / 4) + x] = fb_pixel(fb, 0, green, blue);
-        }
-    }
-}
+    if (framebuffer_request.response == NULL ||
+        framebuffer_request.response->framebuffer_count < 1)
+        halt();
 
-// The following will be our kernel's entry point. If renaming kmain() to
-// something else, make sure to change the linker script accordingly.
-void kmain(void) {
-    // Ensure the bootloader actually understands our base revision (see spec).
-    if (LIMINE_BASE_REVISION_SUPPORTED(limine_base_revision) == false) {
-        hcf();
-    }
+    struct limine_framebuffer *fb =
+        framebuffer_request.response->framebuffers[0];
 
-    // Ensure we got a framebuffer.
-    if (framebuffer_request.response == NULL
-     || framebuffer_request.response->framebuffer_count < 1) {
-        hcf();
-    }
+    if (!gfx_init(fb))
+        halt();
 
-    // Print the pattern to every framebuffer.
-    for (size_t i = 0; i < framebuffer_request.response->framebuffer_count; i++) {
-        struct limine_framebuffer *framebuffer = framebuffer_request.response->framebuffers[i];
+    vela_splash();
 
-        // Ensure the framebuffer has 32-bit RGB pixels, the only kind we
-        // handle.
-        if (framebuffer->memory_model != LIMINE_FRAMEBUFFER_RGB || framebuffer->bpp != 32) {
-            hcf();
-        }
-
-        fb_pattern(framebuffer);
-    }
-
-    // We're done, just hang...
-    hcf();
+    halt();
 }
