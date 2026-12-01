@@ -16,6 +16,7 @@
 #include "arch/x86_64/pit.h"
 #include "core/runtime.h"
 #include "arch/x86_64/apic.h"
+#include "arch/x86_64/keyboard.h"
 
 /* Limine boot protocol. */
 
@@ -303,6 +304,14 @@ void kmain(void)
 
     if (!pit_init()) {
         kernel_panic("System timer initialization failed");
+    }
+
+    log_write(LOG_INFO, "Input",
+              "Initializing keyboard");
+
+    if (!keyboard_init()) {
+        log_write(LOG_WARN, "Input",
+                  "Keyboard initialization failed");
     }
 
     vela_splash();

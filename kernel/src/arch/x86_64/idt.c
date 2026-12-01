@@ -285,7 +285,9 @@ void idt_init(void)
             exception_stubs[i]
         );
     }
-
+    /* APIC spurious interrupts require no EOI. */
+    extern void apic_spurious_entry(void);
+    idt_set_gate(255, apic_spurious_entry);
     idtr.limit = sizeof(idt) - 1;
     idtr.base = (uint64_t)(uintptr_t)idt;
 
@@ -323,3 +325,11 @@ bool idt_register_irq(
 
     return true;
 }
+extern void apic_spurious_entry(void);
+
+__asm__(
+    ".text\n"
+    ".global apic_spurious_entry\n"
+    "apic_spurious_entry:\n"
+    "    iretq\n"
+);
