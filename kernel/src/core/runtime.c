@@ -6,8 +6,8 @@
 #include "../arch/x86_64/serial.h"
 #include "../arch/x86_64/keyboard.h"
 
-#include "../graphics/gfx.h"
 #include "../console/console.h"
+#include "../shell/shell.h"
 
 static void number_to_string(
     uint64_t value,
@@ -32,60 +32,9 @@ static void number_to_string(
     output[i] = '\0';
 }
 
-static void console_welcome(void)
-{
-    console_set_color(
-        RGB(146, 217, 255),
-        RGB(13, 18, 32)
-    );
-
-    console_writeln(
-        "VelaOS Genesis v0.0.8-dev"
-    );
-
-    console_reset_color();
-
-    console_writeln(
-        "Vela Core initialized successfully."
-    );
-
-    console_putchar('\n');
-
-    console_set_color(
-        RGB(138, 214, 174),
-        RGB(13, 18, 32)
-    );
-
-    console_writeln("Console ready.");
-
-    console_reset_color();
-
-    console_writeln(
-        "Keyboard input is enabled."
-    );
-
-    console_putchar('\n');
-
-    console_writeln(
-        "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
-    );
-
-    console_writeln(
-        "abcdefghijklmnopqrstuvwxyz"
-    );
-
-    console_writeln(
-        "0123456789 !@#$%&*()-_=+"
-    );
-
-    console_putchar('\n');
-}
-
 noreturn void runtime_start(void)
 {
     uint64_t last_second = UINT64_MAX;
-
-    unsigned int input_length = 0;
 
     log_write(
         LOG_INFO,
@@ -105,15 +54,21 @@ noreturn void runtime_start(void)
         "Framebuffer console initialized"
     );
 
-    console_welcome();
+    shell_init();
+
+    log_write(
+        LOG_INFO,
+        "Shell",
+        "Vela Shell initialized"
+    );
+
+    asm volatile("sti" ::: "memory");
 
     log_write(
         LOG_INFO,
         "Runtime",
         "Hardware interrupts enabled"
     );
-
-    asm volatile("sti" ::: "memory");
 
     for (;;) {
 
@@ -124,8 +79,8 @@ noreturn void runtime_start(void)
 
             last_second = seconds;
 
-            if (seconds % 10 == 0 &&
-                seconds != 0) {
+            if (seconds != 0 &&
+                seconds % 10 == 0) {
 
                 char number[21];
 
@@ -142,25 +97,7 @@ noreturn void runtime_start(void)
         char character;
 
         while (keyboard_read_char(&character)) {
-
-            if (character == '\b') {
-
-                if (input_length > 0) {
-                    console_putchar('\b');
-                    input_length--;
-                }
-
-            } else if (character == '\n') {
-
-                console_putchar('\n');
-                input_length = 0;
-
-            } else if (character >= 32 &&
-                       character <= 126) {
-
-                console_putchar(character);
-                input_length++;
-            }
+            shell_handle_char(character);
         }
 
         asm volatile("hlt" ::: "memory");

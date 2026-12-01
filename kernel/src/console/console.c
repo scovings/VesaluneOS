@@ -1,3 +1,4 @@
+#include "../core/version.h"
 #include "console.h"
 #include "../graphics/gfx.h"
 
@@ -148,7 +149,7 @@ static void draw_chrome(void)
         ACCENT_COLOR
     );
 
-    const char *version = "Genesis 0.0.8-dev";
+    const char *version = VELA_CODENAME " " VELA_VERSION;
 
     int version_x =
         width - gfx_text_width(version, 1) - 16;

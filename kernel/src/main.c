@@ -1,3 +1,4 @@
+#include "core/version.h"
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
@@ -122,7 +123,7 @@ static void vela_splash(void)
                   RGB(155, 169, 198));
 
     centered_text(gfx_height() - 42,
-                  "GENESIS - V0.0.6 DEV", 2,
+                  VELA_SPLASH_VERSION, 2,
                   RGB(112, 127, 158));
 }
 
@@ -133,7 +134,7 @@ void kmain(void)
     bool serial_ok = serial_init();
 
     log_write(LOG_INFO, "Vela",
-              "VelaOS Genesis v0.0.6-dev");
+              VELA_FULL_NAME);
 
     log_write(LOG_INFO, "Serial",
               "COM1 initialized at 115200 baud");
