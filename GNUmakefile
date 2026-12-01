@@ -75,6 +75,17 @@ test-uefi: edk2-ovmf-bins $(IMAGE_NAME).iso
 		-cdrom $(IMAGE_NAME).iso $(QEMU_UEFI_FW) \
 		-display none -monitor none -serial stdio -no-reboot
 
+.PHONY: test-framebuffer
+test-framebuffer: kernel/.deps-obtained
+	stage=$$(mktemp -d) && \
+		trap 'rm -rf "$$stage"' EXIT && \
+		trap 'exit 1' HUP INT TERM && \
+		$(HOST_CC) -std=gnu11 -Wall -Wextra -Werror \
+			-fsanitize=undefined -fno-sanitize-recover=all \
+			-I kernel/src -I kernel/limine-protocol/include \
+			tests/framebuffer.c kernel/src/graphics/gfx.c -o "$$stage/framebuffer" && \
+		"$$stage/framebuffer"
+
 .PHONY: debug
 debug: edk2-ovmf-bins $(IMAGE_NAME).iso
 	qemu-system-x86_64 \
@@ -106,26 +117,29 @@ run-hdd-uefi: edk2-ovmf-bins $(IMAGE_NAME).hdd
 		$(QEMUFLAGS) \
 		$(QEMU_UEFI_FW)
 
+override OVMF_SHA256 := b429665f0bba3bd03bdd147508130cc3ff29e195d615711ed0bda89b61455526
+override LIMINE_SHA256 := 1bd3116e73f58024abd4b288e6045aa5b2b74a3be5326820c7b06a0a9a6d30e6
+
 .INTERMEDIATE: edk2-ovmf-bins.tar.gz
 edk2-ovmf-bins.tar.gz:
-	curl -fL --retry 3 --retry-max-time 90 --connect-timeout 10 --max-time 30 \
-		-o $@ https://github.com/osdev0/edk2-ovmf-stable-bins/releases/download/20261124T171634Z/edk2-ovmf-bins.tar.gz
+	sh scripts/download-archive.sh "$@" "$(OVMF_SHA256)" \
+		https://github.com/osdev0/edk2-ovmf-stable-bins/releases/download/20261124T171634Z/edk2-ovmf-bins.tar.gz
 
 edk2-ovmf-bins: edk2-ovmf-bins.tar.gz
-	printf "%s  %s\n" "b429665f0bba3bd03bdd147508130cc3ff29e195d615711ed0bda89b61455526" "edk2-ovmf-bins.tar.gz" | sha256sum -c -
+	printf "%s  %s\n" "$(OVMF_SHA256)" "$<" | sha256sum -c -
 	rm -rf edk2-ovmf-bins
 	tar -xzf edk2-ovmf-bins.tar.gz
 
 .INTERMEDIATE: limine-binary.tar.gz
 limine-binary.tar.gz:
-	curl -fL --retry 3 --retry-max-time 90 --connect-timeout 10 --max-time 30 \
-		-o $@ https://github.com/Limine-Bootloader/Limine/releases/download/v12.11.3/limine-binary.tar.gz
+	sh scripts/download-archive.sh "$@" "$(LIMINE_SHA256)" \
+		https://github.com/Limine-Bootloader/Limine/releases/download/v12.11.3/limine-binary.tar.gz
 
 # Date the source by the tarball, not the release inside it, so that what
 # is made from it is remade whenever it is extracted. Not by the clock, as
 # some touch use a finer one than file writes, dating it after what follows.
 limine-binary/limine.c: limine-binary.tar.gz
-	printf "%s  %s\n" "1bd3116e73f58024abd4b288e6045aa5b2b74a3be5326820c7b06a0a9a6d30e6" "limine-binary.tar.gz" | sha256sum -c -
+	printf "%s  %s\n" "$(LIMINE_SHA256)" "$<" | sha256sum -c -
 	rm -rf limine-binary
 	tar -xzf limine-binary.tar.gz
 	touch -r limine-binary.tar.gz $@

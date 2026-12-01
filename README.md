@@ -64,7 +64,7 @@ VesaluneOS is currently developed and tested using
 Linux, WSL and QEMU.
 
 The build requires a suitable x86-64 compiler,
-GNU Make, Git, curl, xorriso and QEMU.
+GNU Make, Git, curl 7.71.0 or newer, xorriso and QEMU.
 
 From the repository root:
 
@@ -82,6 +82,10 @@ Run the automated UEFI boot smoke test with `make test-uefi`. It uses
 Python 3 and headless QEMU to check the serial log for successful kernel
 initialisation, memory self-tests and advancing uptime. The guest has up to
 60 seconds to pass and QEMU is stopped when the check finishes.
+
+Run `make test-framebuffer` to check framebuffer layout validation, colour
+conversion and clipping with a host C compiler that supports
+UndefinedBehaviorSanitizer (UBSan). This test runs without QEMU.
 
 The build system obtains the required pinned
 dependencies automatically.

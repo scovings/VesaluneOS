@@ -4,7 +4,7 @@
 #define VESA_NAME "VesaluneOS"
 #define VESA_CODENAME "Genesis"
 
-#define VESA_VERSION_NUMBER "0.1.0"
+#define VESA_VERSION_NUMBER "0.1.1"
 #define VESA_VERSION VESA_VERSION_NUMBER
 
 #define VESA_FULL_NAME \

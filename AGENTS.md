@@ -1,7 +1,7 @@
 # VesaluneOS development instructions
 
-Genesis is the first generation of VesaluneOS. The released version is v0.1.0
-and the next milestone is v0.1.1. Keep version strings derived from
+Genesis is the first generation of VesaluneOS. The v0.1.1 reliability milestone
+is complete on `develop`. Keep version strings derived from
 `kernel/src/core/version.h` and use the full project name in user-facing text.
 
 ## Workflow
@@ -19,7 +19,9 @@ and the next milestone is v0.1.1. Keep version strings derived from
   logs, screenshots and release artifacts. Redact reports before sharing.
 - Preserve copyright, attribution and licence text in `LICENSE` and
   `licenses/`. Retain required notices when updating dependencies or packaging
-  binaries. The ISO recipe stages these files under `/licenses`. Follow
+  binaries. Both the ISO and HDD include all six notices under `/licenses`
+  and strip debug information from the packaged kernel copy.
+  `kernel/bin/kernel` retains debug information for local debugging. Follow
   `assets/branding/BRAND.md` when changing project visuals.
 
 ## Architecture
@@ -77,7 +79,7 @@ and the next milestone is v0.1.1. Keep version strings derived from
 ## Build and run
 
 Run these from the project root on Linux or WSL with GNU Make, a suitable
-x86-64 compiler and binutils, Git, curl, tar, gzip and xorriso. Install
+x86-64 compiler and binutils, Git, curl 7.71.0 or newer, tar, gzip and xorriso. Install
 `qemu-system-x86_64` for VM testing. First use requires network access for
 the pinned Git dependencies and checksum-verified Limine and OVMF archives.
 Keep local work out of the generated dependency directories since
@@ -89,6 +91,8 @@ Keep local work out of the generated dependency directories since
 | `make kernel` | Build `kernel/bin/kernel` and fetch kernel dependencies as needed. |
 | `make kernel TOOLCHAIN=llvm` | Build the kernel with Clang and LLD. |
 | `make run` or `make run-uefi` | Boot the ISO with OVMF on QEMU q35. Default memory is 2 GiB and serial output goes to stdio. |
+| `make test-uefi` | Run the headless UEFI boot smoke test with Python 3 and QEMU. |
+| `make test-framebuffer` | Run the host framebuffer boundary tests with UndefinedBehaviorSanitizer. |
 | `make run-bios` | Boot the ISO with QEMU's BIOS. |
 | `make debug` | Boot with interrupt and guest error tracing to `qemu-debug.log`. |
 | `make debug-gdb` | Start paused with the GDB stub on `127.0.0.1:1234`. Use `kernel/bin/kernel` for symbols. |
@@ -98,8 +102,11 @@ Keep local work out of the generated dependency directories since
 
 ## Verification
 
-The repository has boot-time self-tests and manual VM checks. It has no
-tracked standalone test runner or CI configuration.
+The repository has boot-time self-tests, automated checks in `tests/` and
+manual VM checks. `tests/uefi_smoke.py` checks kernel and runtime initialization,
+memory self-tests and increasing uptime within 60 seconds, then stops QEMU.
+`tests/framebuffer.c` exercises the production renderer's layout checks,
+colour conversion and clipping using a host compiler with UBSan support.
 
 1. Build with `make` and review new diagnostics. Use the default QEMU UEFI
    boot as the baseline. Check COM1 for GDT and IDT verification, PMM, HHDM,
@@ -120,20 +127,13 @@ tracked standalone test runner or CI configuration.
    Never claim an unexecuted test passed. Report defects with evidence and
    distinguish source findings from reproduced failures and roadmap work.
 
-## v0.1.1 priorities
+## Upcoming work
 
-1. Record a repeatable UEFI and VesaShell smoke test before changing the
-   kernel. Prioritise boot reliability and terminal regressions.
-2. Resolve source-confirmed issues in small changes. The HDD recipe omits
-   the licence notices staged by the ISO recipe. The keyboard decoder
-   discards extended keypad Enter even though main Enter submits a command.
-   The COM1 success message in `kmain` is unconditional, although the serial
-   backend drops it when initialization fails. Console initialization also
-   clears the splash warning. Keep diagnostics tied to the actual result
-   and make the failure visible after the console starts.
-3. Treat Ctrl shortcuts, command history and cursor movement as incremental
-   input features. A character-only input API currently drops the key
-   identity and modifier information needed for these controls.
-4. Track general VMM/MMIO ownership, expanded interrupt-controller support,
+1. Introduce structured keyboard events that preserve key identity and
+   modifiers. Support keypad Enter and use the event model for familiar Ctrl
+   shortcuts, command history and cursor movement.
+2. Keep boot reliability and framebuffer safety covered by the automated
+   tests. Verify affected VesaShell behaviour when changing the kernel.
+3. Track general VMM/MMIO ownership, expanded interrupt-controller support,
    scheduling, userspace, system calls, storage and filesystems as planned
    architectural work.

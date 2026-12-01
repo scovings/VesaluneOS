@@ -1,12 +1,20 @@
 #include <limits.h>
+#include <stddef.h>
 
 #include "gfx.h"
 
-static struct limine_framebuffer *screen;
+struct color_channel {
+    uint32_t max_value;
+    uint8_t shift;
+};
+
+static struct color_channel red;
+static struct color_channel green;
+static struct color_channel blue;
 static volatile uint32_t *pixels;
 static uint32_t width;
 static uint32_t height;
-static uint64_t stride;
+static size_t stride;
 
 /* Initial 5x7 bitmap font: A-Z and 0-9. */
 static const uint8_t font[36][7] = {
@@ -49,25 +57,28 @@ static const uint8_t font[36][7] = {
     {14,17,17,15,1,1,14}   /* 9 */
 };
 
-static uint32_t channel(uint8_t value,
-                        uint8_t size,
-                        uint8_t shift)
+static uint32_t decode_mask(uint8_t size, uint8_t shift,
+                            struct color_channel *channel)
 {
-    uint64_t max = ((uint64_t)1 << size) - 1;
-    return (uint32_t)((value * max / 255) << shift);
+    if (!size || shift >= 32 || size > 32 - shift)
+        return 0;
+
+    channel->max_value = (uint32_t)((1ULL << size) - 1);
+    channel->shift = shift;
+    return channel->max_value << shift;
+}
+
+static uint32_t encode_channel(uint8_t value, struct color_channel channel)
+{
+    uint32_t scaled = (uint64_t)value * channel.max_value / 255;
+    return scaled << channel.shift;
 }
 
 static uint32_t encode(uint32_t color)
 {
-    return channel((color >> 16) & 255,
-                   screen->red_mask_size,
-                   screen->red_mask_shift)
-         | channel((color >> 8) & 255,
-                   screen->green_mask_size,
-                   screen->green_mask_shift)
-         | channel(color & 255,
-                   screen->blue_mask_size,
-                   screen->blue_mask_shift);
+    return encode_channel((color >> 16) & 255, red)
+         | encode_channel((color >> 8) & 255, green)
+         | encode_channel(color & 255, blue);
 }
 
 bool gfx_init(struct limine_framebuffer *fb)
@@ -80,14 +91,33 @@ bool gfx_init(struct limine_framebuffer *fb)
         return false;
 
     uintptr_t address = (uintptr_t)fb->address;
+    uint64_t row_bytes = fb->width * sizeof(uint32_t);
+
+    /* Bound the byte span before converting pitch to a pixel stride. */
 
     if (address % _Alignof(uint32_t) ||
         fb->pitch % sizeof(uint32_t) ||
-        fb->pitch < fb->width * sizeof(uint32_t) ||
+        fb->pitch < row_bytes ||
+        fb->height > PTRDIFF_MAX / fb->pitch ||
         fb->height > (UINTPTR_MAX - address) / fb->pitch)
         return false;
 
-    screen = fb;
+    struct color_channel new_red, new_green, new_blue;
+    uint32_t red_mask = decode_mask(fb->red_mask_size, fb->red_mask_shift,
+                                   &new_red);
+    uint32_t green_mask = decode_mask(fb->green_mask_size, fb->green_mask_shift,
+                                     &new_green);
+    uint32_t blue_mask = decode_mask(fb->blue_mask_size, fb->blue_mask_shift,
+                                    &new_blue);
+
+    if (!red_mask || !green_mask || !blue_mask ||
+        (red_mask & green_mask) || (red_mask & blue_mask) ||
+        (green_mask & blue_mask))
+        return false;
+
+    red = new_red;
+    green = new_green;
+    blue = new_blue;
     pixels = fb->address;
     width = fb->width;
     height = fb->height;
@@ -113,7 +143,7 @@ void gfx_pixel(int x, int y, uint32_t color)
         (uint32_t)y >= height)
         return;
 
-    pixels[(uint64_t)y * stride + x] = encode(color);
+    pixels[(size_t)y * stride + (size_t)x] = encode(color);
 }
 
 void gfx_rect(int x, int y, int w, int h,
@@ -140,7 +170,7 @@ void gfx_rect(int x, int y, int w, int h,
 
     for (int py = y0; py < y1; py++)
         for (int px = x0; px < x1; px++)
-            pixels[(uint64_t)py * stride + px] = pixel;
+            pixels[(size_t)py * stride + (size_t)px] = pixel;
 }
 
 void gfx_clear(uint32_t color)
