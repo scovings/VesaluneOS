@@ -101,7 +101,7 @@ run-hdd-uefi: edk2-ovmf-bins $(IMAGE_NAME).hdd
 
 .INTERMEDIATE: edk2-ovmf-bins.tar.gz
 edk2-ovmf-bins.tar.gz:
-	curl -fL -o $@ https://github.com/osdev0/edk2-ovmf-stable-bins/releases/latest/download/edk2-ovmf-bins.tar.gz
+	curl -fL -o $@ https://github.com/osdev0/edk2-ovmf-stable-bins/releases/download/20261124T171634Z/edk2-ovmf-bins.tar.gz
 
 edk2-ovmf-bins: edk2-ovmf-bins.tar.gz
 	rm -rf edk2-ovmf-bins
