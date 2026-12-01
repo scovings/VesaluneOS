@@ -156,6 +156,7 @@ $(IMAGE_NAME).iso: limine-binary/limine kernel
 	cp LICENSE iso_root/licenses/VesaluneOS.txt
 	cp licenses/*.txt iso_root/licenses/
 	cp kernel/bin/kernel iso_root/boot/
+	strip --strip-debug iso_root/boot/kernel
 	mkdir -p iso_root/boot/limine
 	cp limine.conf limine-binary/limine-bios.sys limine-binary/limine-bios-cd.bin limine-binary/limine-uefi-cd.bin iso_root/boot/limine/
 	mkdir -p iso_root/EFI/BOOT

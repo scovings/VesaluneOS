@@ -381,7 +381,7 @@ static void command_about(const char *args)
     );
 
     console_writeln(
-        "This is an early development build."
+        "This is an experimental Genesis release."
     );
 }
 
