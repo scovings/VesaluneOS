@@ -109,7 +109,7 @@ edk2-ovmf-bins: edk2-ovmf-bins.tar.gz
 
 .INTERMEDIATE: limine-binary.tar.gz
 limine-binary.tar.gz:
-	curl -fL -o $@ https://github.com/Limine-Bootloader/Limine/releases/latest/download/limine-binary.tar.gz
+	curl -fL -o $@ https://github.com/Limine-Bootloader/Limine/releases/download/v12.11.3/limine-binary.tar.gz
 
 # Date the source by the tarball, not the release inside it, so that what
 # is made from it is remade whenever it is extracted. Not by the clock, as
