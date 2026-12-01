@@ -105,7 +105,8 @@ edk2-ovmf-bins.tar.gz:
 
 edk2-ovmf-bins: edk2-ovmf-bins.tar.gz
 	rm -rf edk2-ovmf-bins
-	gunzip < edk2-ovmf-bins.tar.gz | tar -xf -
+	printf "%s  %s\n" "b429665f0bba3bd03bdd147508130cc3ff29e195d615711ed0bda89b61455526" "edk2-ovmf-bins.tar.gz" | sha256sum -c -
+	tar -xzf edk2-ovmf-bins.tar.gz
 
 .INTERMEDIATE: limine-binary.tar.gz
 limine-binary.tar.gz:
@@ -116,7 +117,8 @@ limine-binary.tar.gz:
 # some touch use a finer one than file writes, dating it after what follows.
 limine-binary/limine.c: limine-binary.tar.gz
 	rm -rf limine-binary
-	gunzip < limine-binary.tar.gz | tar -xf -
+	printf "%s  %s\n" "1bd3116e73f58024abd4b288e6045aa5b2b74a3be5326820c7b06a0a9a6d30e6" "limine-binary.tar.gz" | sha256sum -c -
+	tar -xzf limine-binary.tar.gz
 	touch -r limine-binary.tar.gz $@
 
 # The utility depends on records of the variables it is built with, named
