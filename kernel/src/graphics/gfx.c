@@ -1,3 +1,5 @@
+#include <limits.h>
+
 #include "gfx.h"
 
 static struct limine_framebuffer *screen;
@@ -73,14 +75,23 @@ bool gfx_init(struct limine_framebuffer *fb)
     if (!fb || !fb->address ||
         fb->bpp != 32 ||
         fb->memory_model != LIMINE_FRAMEBUFFER_RGB ||
-        !fb->width || !fb->height)
+        !fb->width || fb->width > INT_MAX ||
+        !fb->height || fb->height > INT_MAX)
+        return false;
+
+    uintptr_t address = (uintptr_t)fb->address;
+
+    if (address % _Alignof(uint32_t) ||
+        fb->pitch % sizeof(uint32_t) ||
+        fb->pitch < fb->width * sizeof(uint32_t) ||
+        fb->height > (UINTPTR_MAX - address) / fb->pitch)
         return false;
 
     screen = fb;
     pixels = fb->address;
     width = fb->width;
     height = fb->height;
-    stride = fb->pitch / 4;
+    stride = fb->pitch / sizeof(uint32_t);
 
     return true;
 }
@@ -113,14 +124,17 @@ void gfx_rect(int x, int y, int w, int h,
 
     int x0 = x < 0 ? 0 : x;
     int y0 = y < 0 ? 0 : y;
-    int x1 = x + w;
-    int y1 = y + h;
+    int64_t x1 = (int64_t)x + w;
+    int64_t y1 = (int64_t)y + h;
 
     if (x1 > (int)width)
         x1 = width;
 
     if (y1 > (int)height)
         y1 = height;
+
+    if (x0 >= x1 || y0 >= y1)
+        return;
 
     uint32_t pixel = encode(color);
 

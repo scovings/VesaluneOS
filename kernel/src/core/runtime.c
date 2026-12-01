@@ -7,6 +7,7 @@
 #include "../arch/x86_64/keyboard.h"
 
 #include "../console/console.h"
+#include "../graphics/gfx.h"
 #include "../shell/shell.h"
 
 static void number_to_string(
@@ -32,7 +33,7 @@ static void number_to_string(
     output[i] = '\0';
 }
 
-noreturn void runtime_start(void)
+noreturn void runtime_start(bool serial_ok)
 {
     uint64_t last_second = UINT64_MAX;
 
@@ -53,6 +54,12 @@ noreturn void runtime_start(void)
         "Console",
         "Framebuffer console initialized"
     );
+
+    if (!serial_ok) {
+        console_set_color(RGB(255, 190, 120), RGB(13, 18, 32));
+        console_writeln("Warning: COM1 serial unavailable.");
+        console_reset_color();
+    }
 
     shell_init();
 

@@ -68,6 +68,13 @@ run-uefi: edk2-ovmf-bins $(IMAGE_NAME).iso
 		$(QEMUFLAGS) \
 		$(QEMU_UEFI_FW)
 
+.PHONY: test-uefi
+test-uefi: edk2-ovmf-bins $(IMAGE_NAME).iso
+	python3 tests/uefi_smoke.py qemu-system-x86_64 \
+		$(QEMU_MACHINE) $(QEMU_CPU) $(QEMU_DEVICES) -m 2G \
+		-cdrom $(IMAGE_NAME).iso $(QEMU_UEFI_FW) \
+		-display none -monitor none -serial stdio -no-reboot
+
 .PHONY: debug
 debug: edk2-ovmf-bins $(IMAGE_NAME).iso
 	qemu-system-x86_64 \
@@ -101,23 +108,25 @@ run-hdd-uefi: edk2-ovmf-bins $(IMAGE_NAME).hdd
 
 .INTERMEDIATE: edk2-ovmf-bins.tar.gz
 edk2-ovmf-bins.tar.gz:
-	curl -fL -o $@ https://github.com/osdev0/edk2-ovmf-stable-bins/releases/download/20261124T171634Z/edk2-ovmf-bins.tar.gz
+	curl -fL --retry 3 --retry-max-time 90 --connect-timeout 10 --max-time 30 \
+		-o $@ https://github.com/osdev0/edk2-ovmf-stable-bins/releases/download/20261124T171634Z/edk2-ovmf-bins.tar.gz
 
 edk2-ovmf-bins: edk2-ovmf-bins.tar.gz
-	rm -rf edk2-ovmf-bins
 	printf "%s  %s\n" "b429665f0bba3bd03bdd147508130cc3ff29e195d615711ed0bda89b61455526" "edk2-ovmf-bins.tar.gz" | sha256sum -c -
+	rm -rf edk2-ovmf-bins
 	tar -xzf edk2-ovmf-bins.tar.gz
 
 .INTERMEDIATE: limine-binary.tar.gz
 limine-binary.tar.gz:
-	curl -fL -o $@ https://github.com/Limine-Bootloader/Limine/releases/download/v12.11.3/limine-binary.tar.gz
+	curl -fL --retry 3 --retry-max-time 90 --connect-timeout 10 --max-time 30 \
+		-o $@ https://github.com/Limine-Bootloader/Limine/releases/download/v12.11.3/limine-binary.tar.gz
 
 # Date the source by the tarball, not the release inside it, so that what
 # is made from it is remade whenever it is extracted. Not by the clock, as
 # some touch use a finer one than file writes, dating it after what follows.
 limine-binary/limine.c: limine-binary.tar.gz
-	rm -rf limine-binary
 	printf "%s  %s\n" "1bd3116e73f58024abd4b288e6045aa5b2b74a3be5326820c7b06a0a9a6d30e6" "limine-binary.tar.gz" | sha256sum -c -
+	rm -rf limine-binary
 	tar -xzf limine-binary.tar.gz
 	touch -r limine-binary.tar.gz $@
 
@@ -176,8 +185,15 @@ $(IMAGE_NAME).hdd: limine-binary/limine kernel
 	PATH=$$PATH:/usr/sbin:/sbin sgdisk $(IMAGE_NAME).hdd -n 1:$(HDD_PART_START):$(HDD_PART_END) -t 1:ef00 -m 1
 	./limine-binary/limine bios-install $(IMAGE_NAME).hdd
 	mformat -i $(IMAGE_NAME).hdd@@$(HDD_PART_OFFSET) -T $(HDD_PART_SECTORS) -h $(HDD_HEADS) -s $(HDD_SECTORS_PER_TRACK) ::
-	mmd -i $(IMAGE_NAME).hdd@@$(HDD_PART_OFFSET) ::/EFI ::/EFI/BOOT ::/boot ::/boot/limine
-	mcopy -i $(IMAGE_NAME).hdd@@$(HDD_PART_OFFSET) kernel/bin/kernel ::/boot
+	mmd -i $(IMAGE_NAME).hdd@@$(HDD_PART_OFFSET) ::/EFI ::/EFI/BOOT ::/boot ::/boot/limine ::/licenses
+	mcopy -i $(IMAGE_NAME).hdd@@$(HDD_PART_OFFSET) LICENSE ::/licenses/VesaluneOS.txt
+	mcopy -i $(IMAGE_NAME).hdd@@$(HDD_PART_OFFSET) licenses/*.txt ::/licenses/
+	stage=$$(mktemp -d) && \
+		trap 'rm -rf "$$stage"' EXIT && \
+		trap 'exit 1' HUP INT TERM && \
+		cp kernel/bin/kernel "$$stage/kernel" && \
+		strip --strip-debug "$$stage/kernel" && \
+		mcopy -i $(IMAGE_NAME).hdd@@$(HDD_PART_OFFSET) "$$stage/kernel" ::/boot/
 	mcopy -i $(IMAGE_NAME).hdd@@$(HDD_PART_OFFSET) limine.conf limine-binary/limine-bios.sys ::/boot/limine
 	mcopy -i $(IMAGE_NAME).hdd@@$(HDD_PART_OFFSET) limine-binary/BOOTX64.EFI ::/EFI/BOOT
 	mcopy -i $(IMAGE_NAME).hdd@@$(HDD_PART_OFFSET) limine-binary/BOOTIA32.EFI ::/EFI/BOOT

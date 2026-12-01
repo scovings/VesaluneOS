@@ -136,8 +136,10 @@ void kmain(void)
     log_write(LOG_INFO, "Vesa",
               VESA_FULL_NAME);
 
-    log_write(LOG_INFO, "Serial",
-              "COM1 initialized at 115200 baud");
+    if (serial_ok) {
+        log_write(LOG_INFO, "Serial",
+                  "COM1 initialized at 115200 baud");
+    }
 
     if (!LIMINE_BASE_REVISION_SUPPORTED(
             limine_base_revision)) {
@@ -317,16 +319,8 @@ void kmain(void)
 
     vesa_splash();
 
-    if (!serial_ok) {
-        gfx_text(
-            16, 16,
-            "SERIAL UNAVAILABLE",
-            2, RGB(255, 190, 120)
-        );
-    }
-
     log_write(LOG_INFO, "Kernel",
               "Boot sequence completed");
 
-    runtime_start();
+    runtime_start(serial_ok);
 }

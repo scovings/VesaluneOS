@@ -78,6 +78,11 @@ To build and launch VesaluneOS:
 make run
 ```
 
+Run the automated UEFI boot smoke test with `make test-uefi`. It uses
+Python 3 and headless QEMU to check the serial log for successful kernel
+initialisation, memory self-tests and advancing uptime. The guest has up to
+60 seconds to pass and QEMU is stopped when the check finishes.
+
 The build system obtains the required pinned
 dependencies automatically.
 
