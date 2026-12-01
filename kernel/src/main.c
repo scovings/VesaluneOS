@@ -246,6 +246,25 @@ void kmain(void)
     log_write(LOG_INFO, "VMM",
               "Address translation test passed");
 
+    log_write(LOG_INFO, "VMM",
+              "Initializing kernel mapping region");
+
+    if (!vmm_mapping_init()) {
+        kernel_panic("Mapping region initialization failed");
+    }
+
+    log_write(LOG_INFO, "VMM",
+              "Running virtual mapping self-test");
+
+    if (!vmm_mapping_self_test()) {
+        kernel_panic("Virtual mapping test failed");
+    }
+
+    log_write(LOG_INFO, "VMM",
+              "Virtual mapping self-test passed");
+
+    pmm_print_stats();
+
     vela_splash();
 
     if (!serial_ok) {
