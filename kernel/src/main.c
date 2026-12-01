@@ -11,6 +11,7 @@
 #include "memory/pmm.h"
 #include "memory/hhdm.h"
 #include "memory/vmm.h"
+#include "memory/heap.h"
 
 /* Limine boot protocol. */
 
@@ -263,6 +264,28 @@ void kmain(void)
     log_write(LOG_INFO, "VMM",
               "Virtual mapping self-test passed");
 
+    pmm_print_stats();
+
+    log_write(LOG_INFO, "Heap",
+              "Initializing kernel heap");
+
+    if (!heap_init()) {
+        kernel_panic("Kernel heap initialization failed");
+    }
+
+    heap_print_stats();
+
+    log_write(LOG_INFO, "Heap",
+              "Running heap self-test");
+
+    if (!heap_self_test()) {
+        kernel_panic("Kernel heap self-test failed");
+    }
+
+    log_write(LOG_INFO, "Heap",
+              "Kernel heap self-test passed");
+
+    heap_print_stats();
     pmm_print_stats();
 
     vela_splash();
