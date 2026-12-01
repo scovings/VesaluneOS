@@ -106,7 +106,7 @@ static bool heap_expand(size_t pages)
         return false;
 
     size_t remaining =
-        (VMM_REGION_SIZE - mapped_bytes)
+        (VMM_HEAP_SIZE - mapped_bytes)
         / PMM_PAGE_SIZE;
 
     if (pages > remaining)
@@ -274,7 +274,7 @@ void *kmalloc(size_t size)
         return NULL;
 
     if (size >
-        VMM_REGION_SIZE - sizeof(heap_block_t))
+        VMM_HEAP_SIZE - sizeof(heap_block_t))
         return NULL;
 
     size = align_size(size);
@@ -406,7 +406,7 @@ void heap_print_stats(void)
                mapped_bytes / PMM_PAGE_SIZE);
 
     print_stat("Virtual limit bytes",
-               VMM_REGION_SIZE);
+               VMM_HEAP_SIZE);
 }
 
 bool heap_self_test(void)

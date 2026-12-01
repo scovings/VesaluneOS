@@ -12,6 +12,10 @@
 #include "memory/hhdm.h"
 #include "memory/vmm.h"
 #include "memory/heap.h"
+#include "arch/x86_64/pic.h"
+#include "arch/x86_64/pit.h"
+#include "core/runtime.h"
+#include "arch/x86_64/apic.h"
 
 /* Limine boot protocol. */
 
@@ -117,7 +121,7 @@ static void vela_splash(void)
                   RGB(155, 169, 198));
 
     centered_text(gfx_height() - 42,
-                  "GENESIS - V0.0.5 DEV", 2,
+                  "GENESIS - V0.0.6 DEV", 2,
                   RGB(112, 127, 158));
 }
 
@@ -128,7 +132,7 @@ void kmain(void)
     bool serial_ok = serial_init();
 
     log_write(LOG_INFO, "Vela",
-              "VelaOS Genesis v0.0.5-dev");
+              "VelaOS Genesis v0.0.6-dev");
 
     log_write(LOG_INFO, "Serial",
               "COM1 initialized at 115200 baud");
@@ -288,6 +292,19 @@ void kmain(void)
     heap_print_stats();
     pmm_print_stats();
 
+    log_write(LOG_INFO, "CPU",
+              "Initializing hardware interrupts");
+
+    pic_init();
+
+    if (!apic_init_virtual_wire()) {
+        kernel_panic("APIC initialization failed");
+    }
+
+    if (!pit_init()) {
+        kernel_panic("System timer initialization failed");
+    }
+
     vela_splash();
 
     if (!serial_ok) {
@@ -301,8 +318,5 @@ void kmain(void)
     log_write(LOG_INFO, "Kernel",
               "Boot sequence completed");
 
-    log_write(LOG_DEBUG, "Kernel",
-              "Entering halted state");
-
-    kernel_halt();
+    runtime_start();
 }

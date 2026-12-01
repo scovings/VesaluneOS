@@ -7,6 +7,12 @@
 #define VMM_REGION_BASE 0xFFFFC00000000000ULL
 #define VMM_REGION_SIZE 0x200000ULL
 
+#define VMM_MMIO_BASE \
+    (VMM_REGION_BASE + VMM_REGION_SIZE - 4096ULL)
+
+#define VMM_HEAP_SIZE \
+    (VMM_REGION_SIZE - 4096ULL)
+
 bool vmm_init(void);
 
 uint64_t vmm_root_table(void);
@@ -30,5 +36,7 @@ bool vmm_unmap_page(
 );
 
 bool vmm_mapping_self_test(void);
+
+bool vmm_map_mmio(uint64_t physical_address);
 
 #endif

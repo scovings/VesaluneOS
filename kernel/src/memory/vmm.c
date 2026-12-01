@@ -568,3 +568,36 @@ cleanup:
 
     return true;
 }
+#define PAGE_WRITE_THROUGH (1ULL << 3)
+#define PAGE_CACHE_DISABLE (1ULL << 4)
+
+bool vmm_map_mmio(uint64_t physical_address)
+{
+    if (!mapping_initialized)
+        return false;
+
+    if (!physical_address ||
+        physical_address % PMM_PAGE_SIZE)
+        return false;
+
+    if (physical_address & ~PAGE_ADDRESS_MASK)
+        return false;
+
+    uint64_t index =
+        (VMM_MMIO_BASE - VMM_REGION_BASE)
+        / PMM_PAGE_SIZE;
+
+    if (mapping_table[index] != 0)
+        return false;
+
+    mapping_table[index] =
+        physical_address
+        | PAGE_PRESENT
+        | PAGE_WRITABLE
+        | PAGE_WRITE_THROUGH
+        | PAGE_CACHE_DISABLE;
+
+    invalidate_page(VMM_MMIO_BASE);
+
+    return true;
+}

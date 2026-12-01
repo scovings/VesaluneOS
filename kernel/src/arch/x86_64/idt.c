@@ -309,3 +309,17 @@ bool idt_verify(void)
     return active.base == idtr.base
         && active.limit == idtr.limit;
 }
+bool idt_register_irq(
+    uint8_t vector,
+    void (*handler)(void))
+{
+    if (vector < 32 || vector > 47 || !handler)
+        return false;
+
+    if (!idt_verify())
+        return false;
+
+    idt_set_gate(vector, handler);
+
+    return true;
+}
