@@ -1,74 +1,149 @@
-# Limine C Template
+<div align="center">
 
-This repository will demonstrate how to set up a basic x86-64 kernel in C using
-Limine.
+<img src="assets/branding/readme-banner.svg" alt="VesaluneOS">
 
-It is recommended to cross reference the contents of this repository with
-[the Limine Bare Bones](https://osdev.wiki/wiki/Limine_Bare_Bones) OSDev wiki
-page.
+# VesaluneOS
 
-## How to use this?
+**Simply Everything.**
 
-### Dependencies
+An independent, open-source operating system designed
+around simplicity, performance and developer freedom.
 
-Any `make` command depends on GNU make (`gmake`) and is expected to be run
-using it. This usually means using `make` on most GNU/Linux distros, or `gmake`
-on other non-GNU systems.
+![Architecture](https://img.shields.io/badge/architecture-x86__64-92D9FF)
+![Generation](https://img.shields.io/badge/generation-Genesis-8B83FF)
+![Status](https://img.shields.io/badge/status-experimental-orange)
 
-All `make all*` targets depend on a GNU-compatible C toolchain capable of
-generating x86-64 ELF objects. Usually `gcc/binutils` or `clang/llvm/lld`
-provided by any x86-64 UNIX like (including Linux) distribution will suffice.
+</div>
 
-Building also requires `git`, used to fetch the kernel's dependencies (see
-`kernel/get-deps`), `curl`, used to download the Limine release and the EDK2
-OVMF firmware images, and a C compiler for the host (`cc` by default, see the
-`HOST_CC` `make` variable), used to build the `limine` host utility.
+## About
 
-Additionally, building an ISO with `make all` requires `xorriso`, and building
-a HDD/USB image with `make all-hdd` requires `sgdisk` (usually from `gdisk` or
-`gptfdisk` packages) and `mtools`.
+VesaluneOS is an independently developed operating
+system featuring a native x86-64 kernel written in C
+and assembly.
 
-Assembly files with the `*.S` extension are built using the same toolchain as
-the C sources. Only `*.asm` files, of which the template ships none, require
-`nasm`. The `run` targets require `qemu`.
+Our long-term goal is to create an approachable
+operating system that combines an intuitive user
+experience with a flexible development environment.
 
-### Toolchain selection
+Genesis is the first generation of VesaluneOS,
+focused on establishing reliable kernel foundations.
 
-The `TOOLCHAIN` and `TOOLCHAIN_PREFIX` `make` variables can be used to set the
-toolchain. `TOOLCHAIN` can be set to `llvm` to use Clang/LLVM.
+## Current Features
 
-For example:
+- Native 64-bit kernel
+- Physical memory management
+- Virtual memory management
+- Dynamic kernel heap
+- CPU exception handling
+- Kernel panic diagnostics
+- PIC and local APIC interrupt routing
+- Hardware system timer
+- PS/2 keyboard support
+- Framebuffer graphics
+- Printable ASCII font rendering
+- Interactive framebuffer console
+- Native command interpreter
+
+## System Components
+
+| Component | Description | Status |
+|---|---|---|
+| VesaCore | Operating system kernel | Development |
+| VesaGFX | Graphics rendering | Development |
+| VesaInput | Input subsystem | Development |
+| VesaCons | Framebuffer console | Development |
+| VesaShell | Command interpreter | Development |
+| VesaBoot | Native bootloader | Planned |
+| Horizon | Desktop environment | Planned |
+| VesaluneKit | Application development toolkit | Planned |
+| VSFS | Native filesystem | Planned |
+
+## Building
+
+VesaluneOS is currently developed and tested using
+Linux, WSL and QEMU.
+
+The build requires a suitable x86-64 compiler,
+GNU Make, Git, curl, xorriso and QEMU.
+
+From the repository root:
+
+```bash
+make
 ```
-make TOOLCHAIN=llvm
-```
-or:
-```
-make TOOLCHAIN_PREFIX=x86_64-elf-
-```
 
-The kernel is linked through the compiler driver, using its default linker for
-GCC and LLD for Clang. A different linker can be picked by adding a `-fuse-ld=`
-option to `LDFLAGS`.
+To build and launch VesaluneOS:
 
-Link-time optimisation can be enabled by adding `-flto` to `CFLAGS`, for
-example:
-```
-make CFLAGS='-g -O2 -pipe -flto'
+```bash
+make run
 ```
 
-### Makefile targets
+The build system obtains the required pinned
+dependencies automatically.
 
-Running `make all` will compile the kernel (from the `kernel/` directory) and
-then generate a bootable ISO image.
+## VesaShell
 
-Running `make all-hdd` will compile the kernel and then generate a raw image
-suitable to be flashed onto a USB stick or hard drive/SSD.
+The following commands are currently available:
 
-Running `make run` will build the kernel and a bootable ISO (equivalent to make
-all) and then run it using `qemu` (if installed).
+| Command | Description |
+|---|---|
+| help | List available commands |
+| version | Display system version |
+| uptime | Display system uptime |
+| mem | Display physical memory statistics |
+| heap | Display kernel heap statistics |
+| echo | Print text |
+| clear | Clear the console |
+| about | Display project information |
+| input | Display keyboard statistics |
+| screen | Display framebuffer information |
 
-Running `make run-hdd` will build the kernel and a raw HDD image (equivalent to
-make all-hdd) and then run it using `qemu` (if installed).
+## Development Roadmap
 
-The `run-uefi` and `run-hdd-uefi` targets are equivalent to their non `-uefi`
-counterparts except that they boot `qemu` using a UEFI-compatible firmware.
+### Genesis
+
+- [x] Kernel initialization
+- [x] Graphics rendering
+- [x] Exception handling
+- [x] Physical memory management
+- [x] Virtual memory management
+- [x] Kernel heap
+- [x] Hardware interrupts
+- [x] Keyboard input
+- [x] Interactive console
+- [x] Command interpreter
+- [ ] Task scheduling
+- [ ] Userspace execution
+- [ ] System calls
+- [ ] Storage drivers
+- [ ] Filesystem support
+- [ ] Graphical desktop
+
+## Project Status
+
+VesaluneOS is experimental software.
+
+It is not currently intended for daily use or
+production environments. Physical hardware support
+has not been validated.
+
+Testing inside a virtual machine is recommended.
+
+## Licensing
+
+See LICENSE for the project licence.
+
+Third-party licence notices are available in the
+licenses directory.
+
+VesaluneOS currently uses the Limine bootloader
+and was initially developed from the Limine
+x86-64 C template.
+
+## Philosophy
+
+Simplicity for users.
+
+Freedom for developers.
+
+**Simply Everything.**
