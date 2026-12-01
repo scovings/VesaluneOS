@@ -81,6 +81,20 @@ make run
 The build system obtains the required pinned
 dependencies automatically.
 
+### Debian / Ubuntu / WSL prerequisites
+
+```bash
+sudo apt update
+sudo apt install build-essential git curl xorriso \
+    qemu-system-x86 python3 gzip tar
+```
+
+An internet connection is required for the initial
+build to download the pinned dependencies.
+
+VesaluneOS currently targets the QEMU x86-64 virtual
+machine with UEFI firmware.
+
 ## VesaShell
 
 The following commands are currently available:
