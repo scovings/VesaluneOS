@@ -8,7 +8,7 @@
 #include "../arch/x86_64/serial.h"
 
 /*
- * Vela Core
+ * VesaCore
  * Virtual Memory Manager
  *
  * Stage 1: Active page table inspection.
@@ -272,7 +272,7 @@ bool vmm_self_test(void)
         && pmm_free_pages() == before;
 }
 /*
- * Vela Core
+ * VesaCore
  * Virtual Memory Manager
  *
  * Stage 2: Kernel-owned virtual mappings.

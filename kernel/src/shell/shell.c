@@ -16,7 +16,7 @@
 #include "../arch/x86_64/keyboard.h"
 
 /*
- * Vela Shell
+ * VesaShell
  *
  * Native kernel command interpreter.
  */
@@ -89,7 +89,7 @@ static const shell_command_t commands[] = {
     },
     {
         "about",
-        "Information about VelaOS",
+        "Information about VesaluneOS",
         command_about
     },
     {
@@ -173,7 +173,7 @@ static void print_prompt(void)
         SHELL_BG
     );
 
-    console_write("vela> ");
+    console_write("vesa> ");
 
     console_reset_color();
 }
@@ -228,13 +228,13 @@ static void command_version(const char *args)
 {
     (void)args;
 
-    console_writeln(VELA_FULL_NAME);
+    console_writeln(VESA_FULL_NAME);
 
     console_write("Kernel: ");
-    console_writeln(VELA_KERNEL_NAME);
+    console_writeln(VESA_KERNEL_NAME);
 
     console_write("Architecture: ");
-    console_writeln(VELA_ARCHITECTURE);
+    console_writeln(VESA_ARCHITECTURE);
 }
 
 static void command_uptime(const char *args)
@@ -355,7 +355,7 @@ static void command_about(const char *args)
         SHELL_BG
     );
 
-    console_writeln(VELA_FULL_NAME);
+    console_writeln(VESA_FULL_NAME);
     console_writeln("Simply Everything.");
 
     console_reset_color();
@@ -377,7 +377,7 @@ static void command_about(const char *args)
     console_putchar('\n');
 
     console_writeln(
-        "Genesis is the first generation of VelaOS."
+        "Genesis is the first generation of VesaluneOS."
     );
 
     console_writeln(
@@ -505,12 +505,12 @@ void shell_init(void)
         SHELL_BG
     );
 
-    console_writeln(VELA_FULL_NAME);
+    console_writeln(VESA_FULL_NAME);
 
     console_reset_color();
 
     console_writeln(
-        "Welcome to Vela Shell."
+        "Welcome to VesaShell."
     );
 
     console_set_color(
@@ -519,7 +519,7 @@ void shell_init(void)
     );
 
     console_writeln(
-        "Vela Core is online."
+        "VesaCore is online."
     );
 
     console_reset_color();

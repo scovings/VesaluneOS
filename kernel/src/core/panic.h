@@ -1,5 +1,5 @@
-#ifndef VELA_PANIC_H
-#define VELA_PANIC_H
+#ifndef VESA_PANIC_H
+#define VESA_PANIC_H
 
 #include <stdnoreturn.h>
 

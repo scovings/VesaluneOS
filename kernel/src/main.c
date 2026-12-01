@@ -66,7 +66,7 @@ static void centered_text(int y, const char *text,
 
 static void draw_logo(int cx, int cy)
 {
-    /* Vela's signature V-shaped emblem. */
+    /* VesaluneOS signature V-shaped emblem. */
 
     for (int y = 0; y < 100; y++) {
         int offset = (100 - y) * 48 / 100;
@@ -96,7 +96,7 @@ static void draw_logo(int cx, int cy)
     }
 }
 
-static void vela_splash(void)
+static void vesa_splash(void)
 {
     int cx = gfx_width() / 2;
     int cy = gfx_height() / 2;
@@ -108,7 +108,7 @@ static void vela_splash(void)
 
     draw_logo(cx, cy - 150);
 
-    centered_text(cy - 12, "VELAOS", 5,
+    centered_text(cy - 12, "VESALUNEOS", 5,
                   RGB(243, 245, 255));
 
     centered_text(cy + 48, "SIMPLY EVERYTHING", 2,
@@ -123,7 +123,7 @@ static void vela_splash(void)
                   RGB(155, 169, 198));
 
     centered_text(gfx_height() - 42,
-                  VELA_SPLASH_VERSION, 2,
+                  VESA_SPLASH_VERSION, 2,
                   RGB(112, 127, 158));
 }
 
@@ -133,8 +133,8 @@ void kmain(void)
 {
     bool serial_ok = serial_init();
 
-    log_write(LOG_INFO, "Vela",
-              VELA_FULL_NAME);
+    log_write(LOG_INFO, "Vesa",
+              VESA_FULL_NAME);
 
     log_write(LOG_INFO, "Serial",
               "COM1 initialized at 115200 baud");
@@ -163,7 +163,7 @@ void kmain(void)
               "Framebuffer initialized");
 
     log_write(LOG_INFO, "Graphics",
-              "Vela GFX ready");
+              "VesaGFX ready");
 
     /* Keep hardware interrupts disabled until IDT setup. */
     asm volatile("cli" ::: "memory");
@@ -315,7 +315,7 @@ void kmain(void)
                   "Keyboard initialization failed");
     }
 
-    vela_splash();
+    vesa_splash();
 
     if (!serial_ok) {
         gfx_text(

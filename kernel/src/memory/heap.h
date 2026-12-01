@@ -1,5 +1,5 @@
-#ifndef VELA_HEAP_H
-#define VELA_HEAP_H
+#ifndef VESA_HEAP_H
+#define VESA_HEAP_H
 
 #include <stddef.h>
 #include <stdint.h>

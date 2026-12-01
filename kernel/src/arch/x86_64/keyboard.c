@@ -6,7 +6,7 @@
 #include "../../core/log.h"
 
 /*
- * Vela Input
+ * VesaInput
  * PS/2 keyboard driver
  *
  * IRQ-driven input with a single-producer,

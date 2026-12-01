@@ -9,7 +9,7 @@
 #define PIT_CHANNEL0 0x40
 #define PIT_BASE_FREQUENCY 1193182ULL
 
-volatile uint64_t vela_timer_ticks
+volatile uint64_t vesa_timer_ticks
     __attribute__((aligned(8)));
 
 extern void pit_irq_entry(void);
@@ -29,7 +29,7 @@ __asm__(
 
     "pit_irq_entry:\n"
     "    pushq %rax\n"
-    "    incq vela_timer_ticks(%rip)\n"
+    "    incq vesa_timer_ticks(%rip)\n"
 
     /* End of interrupt for IRQ0. */
 
@@ -44,7 +44,7 @@ __asm__(
 
 bool pit_init(void)
 {
-    vela_timer_ticks = 0;
+    vesa_timer_ticks = 0;
 
     if (!idt_register_irq(32, pit_irq_entry))
         return false;
@@ -71,7 +71,7 @@ bool pit_init(void)
 
 uint64_t pit_ticks(void)
 {
-    return vela_timer_ticks;
+    return vesa_timer_ticks;
 }
 
 uint64_t pit_uptime_ms(void)

@@ -19,7 +19,7 @@ override QEMUFLAGS := \
 override QEMU_UEFI_FW := \
     -drive if=pflash,unit=0,format=raw,file=edk2-ovmf-bins/ovmf-code-x86_64.fd,readonly=on
 
-override IMAGE_NAME := VelaOS
+override IMAGE_NAME := VesaluneOS
 
 # User controllable size of the HDD image, in MiB.
 HDD_SIZE := 64

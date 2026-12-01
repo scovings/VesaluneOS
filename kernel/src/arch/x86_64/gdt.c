@@ -2,7 +2,7 @@
 #include "gdt.h"
 
 /*
- * Vela Core
+ * VesaCore
  * x86-64 Global Descriptor Table
  */
 

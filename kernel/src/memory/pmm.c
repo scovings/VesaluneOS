@@ -3,7 +3,7 @@
 #include "../arch/x86_64/serial.h"
 
 /*
- * Vela Core - Physical Memory Manager
+ * VesaCore - Physical Memory Manager
  *
  * Bitmap-based physical page allocator.
  * Initial physical address limit: 64 GiB.

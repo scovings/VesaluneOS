@@ -59,7 +59,7 @@ noreturn void runtime_start(void)
     log_write(
         LOG_INFO,
         "Shell",
-        "Vela Shell initialized"
+        "VesaShell initialized"
     );
 
     asm volatile("sti" ::: "memory");

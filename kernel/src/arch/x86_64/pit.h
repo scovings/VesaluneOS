@@ -1,5 +1,5 @@
-#ifndef VELA_PIT_H
-#define VELA_PIT_H
+#ifndef VESA_PIT_H
+#define VESA_PIT_H
 
 #include <stdint.h>
 #include <stdbool.h>

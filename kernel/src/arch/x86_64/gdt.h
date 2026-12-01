@@ -1,5 +1,5 @@
-#ifndef VELA_GDT_H
-#define VELA_GDT_H
+#ifndef VESA_GDT_H
+#define VESA_GDT_H
 
 #include <stdbool.h>
 

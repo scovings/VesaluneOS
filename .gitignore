@@ -5,7 +5,7 @@
 /iso_root
 *.iso
 *.hdd
-# VelaOS build artifacts
-/VelaOS.iso
-/VelaOS.hdd
+# VesaluneOS build artifacts
+/VesaluneOS.iso
+/VesaluneOS.hdd
 /qemu-debug.log

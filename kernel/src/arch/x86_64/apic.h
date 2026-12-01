@@ -1,5 +1,5 @@
-#ifndef VELA_APIC_H
-#define VELA_APIC_H
+#ifndef VESA_APIC_H
+#define VESA_APIC_H
 
 #include <stdbool.h>
 

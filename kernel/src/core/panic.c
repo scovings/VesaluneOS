@@ -47,7 +47,7 @@ noreturn void kernel_panic(const char *reason)
 
         centered_text(
             cy - 45,
-            "VELAOS NEEDS TO RESTART",
+            "VESALUNEOS NEEDS TO RESTART",
             3,
             RGB(243, 245, 255)
         );

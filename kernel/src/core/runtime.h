@@ -1,5 +1,5 @@
-#ifndef VELA_RUNTIME_H
-#define VELA_RUNTIME_H
+#ifndef VESA_RUNTIME_H
+#define VESA_RUNTIME_H
 
 #include <stdnoreturn.h>
 

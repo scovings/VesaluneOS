@@ -1,5 +1,5 @@
-#ifndef VELA_LOG_H
-#define VELA_LOG_H
+#ifndef VESA_LOG_H
+#define VESA_LOG_H
 
 typedef enum {
     LOG_DEBUG,

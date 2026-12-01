@@ -8,7 +8,7 @@
 #include "../../core/panic.h"
 
 /*
- * Vela Core
+ * VesaCore
  * x86-64 Interrupt Descriptor Table
  * Fatal exception diagnostics
  */
@@ -129,7 +129,7 @@ noreturn void exception_dispatch(
               "Processor exception received");
 
     serial_write("\n");
-    serial_write("VELA CORE - EXCEPTION REPORT\n");
+    serial_write("VESACORE - EXCEPTION REPORT\n");
     serial_write("----------------------------\n");
 
     dump_value("VECTOR", frame->vector);
@@ -201,7 +201,7 @@ DECLARE_STUB(255)
         "isr_" #n ":\n"                   \
         "pushq $0\n"                      \
         "pushq $" #n "\n"                 \
-        "jmp vela_exception_common\n"    \
+        "jmp vesa_exception_common\n"    \
     );
 
 /* Exceptions with a CPU-provided error code. */
@@ -212,7 +212,7 @@ DECLARE_STUB(255)
         ".global isr_" #n "\n"            \
         "isr_" #n ":\n"                   \
         "pushq $" #n "\n"                 \
-        "jmp vela_exception_common\n"    \
+        "jmp vesa_exception_common\n"    \
     );
 
 NO_ERROR_LIST(DEFINE_NO_ERROR)
@@ -224,9 +224,9 @@ DEFINE_NO_ERROR(255)
 
 __asm__(
     ".text\n"
-    ".global vela_exception_common\n"
+    ".global vesa_exception_common\n"
 
-    "vela_exception_common:\n"
+    "vesa_exception_common:\n"
     "    cli\n"
     "    cld\n"
 

@@ -7,7 +7,7 @@
 #include "../arch/x86_64/serial.h"
 
 /*
- * Vela Core - Kernel Heap
+ * VesaCore - Kernel Heap
  *
  * Dynamically expanding, first-fit allocator.
  * Backed by the PMM and VMM.

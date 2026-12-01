@@ -1,5 +1,5 @@
-#ifndef VELA_GFX_H
-#define VELA_GFX_H
+#ifndef VESA_GFX_H
+#define VESA_GFX_H
 
 #include <stdint.h>
 #include <stdbool.h>

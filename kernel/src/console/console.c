@@ -3,7 +3,7 @@
 #include "../graphics/gfx.h"
 
 /*
- * Vela Console
+ * VesaCons
  *
  * Framebuffer-backed text console with
  * wrapping, scrolling and colored cells.
@@ -144,12 +144,12 @@ static void draw_chrome(void)
 
     gfx_text(
         16, 11,
-        "Vela Console",
+        "VesaCons",
         2,
         ACCENT_COLOR
     );
 
-    const char *version = VELA_CODENAME " " VELA_VERSION;
+    const char *version = VESA_CODENAME " " VESA_VERSION;
 
     int version_x =
         width - gfx_text_width(version, 1) - 16;

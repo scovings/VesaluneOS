@@ -1,5 +1,5 @@
-#ifndef VELA_HHDM_H
-#define VELA_HHDM_H
+#ifndef VESA_HHDM_H
+#define VESA_HHDM_H
 
 #include <stdint.h>
 #include <stdbool.h>

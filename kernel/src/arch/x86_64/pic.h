@@ -1,5 +1,5 @@
-#ifndef VELA_PIC_H
-#define VELA_PIC_H
+#ifndef VESA_PIC_H
+#define VESA_PIC_H
 
 #include <stdint.h>
 

@@ -1,5 +1,5 @@
-#ifndef VELA_CONSOLE_H
-#define VELA_CONSOLE_H
+#ifndef VESA_CONSOLE_H
+#define VESA_CONSOLE_H
 
 #include <stdint.h>
 #include <stdbool.h>

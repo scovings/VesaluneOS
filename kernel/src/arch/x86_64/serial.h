@@ -1,5 +1,5 @@
-#ifndef VELA_SERIAL_H
-#define VELA_SERIAL_H
+#ifndef VESA_SERIAL_H
+#define VESA_SERIAL_H
 
 #include <stdbool.h>
 

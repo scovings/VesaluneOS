@@ -1,5 +1,5 @@
-#ifndef VELA_ARCH_IO_H
-#define VELA_ARCH_IO_H
+#ifndef VESA_ARCH_IO_H
+#define VESA_ARCH_IO_H
 
 #include <stdint.h>
 

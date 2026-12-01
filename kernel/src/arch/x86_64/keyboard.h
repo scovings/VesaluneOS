@@ -1,5 +1,5 @@
-#ifndef VELA_KEYBOARD_H
-#define VELA_KEYBOARD_H
+#ifndef VESA_KEYBOARD_H
+#define VESA_KEYBOARD_H
 
 #include <stdint.h>
 #include <stdbool.h>
